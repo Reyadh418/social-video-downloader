@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Social Video Downloader</title>
+    <meta name="description" content="Download high-quality videos from Instagram, Facebook, TikTok, and YouTube easily.">
+    <link rel="stylesheet" href="style.css">
+    <!-- Using Inter font for that clean iOS/Apple feel -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <main class="container">
+        <header class="header">
+            <h1>Video Downloader</h1>
+            <p>Save high-quality videos from your favorite platforms.</p>
+            <div class="platforms">
+                <i class="fab fa-youtube"></i>
+                <i class="fab fa-instagram"></i>
+                <i class="fab fa-tiktok"></i>
+                <i class="fab fa-facebook"></i>
+            </div>
+        </header>
+
+        <section class="downloader-card glass-panel">
+            <form id="download-form">
+                <div class="input-group">
+                    <i class="fas fa-link input-icon"></i>
+                    <input 
+                        type="url" 
+                        id="video-url" 
+                        placeholder="Paste video URL here..." 
+                        required
+                        autocomplete="off"
+                    >
+                    <button type="button" id="clear-btn" class="icon-btn hidden"><i class="fas fa-times-circle"></i></button>
+                </div>
+                <button type="submit" id="submit-btn" class="primary-btn">
+                    <span>Extract Video</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+        </section>
+
+        <!-- Loader State -->
+        <section id="loader-section" class="status-section hidden">
+            <div class="ios-spinner">
+                <div class="spinner-blade"></div>
+                <div class="spinner-blade"></div>
+                <div class="spinner-blade"></div>
+                <div class="spinner-blade"></div>
+                <div class="spinner-blade"></div>
+                <div class="spinner-blade"></div>
+                <div class="spinner-blade"></div>
+                <div class="spinner-blade"></div>
+                <div class="spinner-blade"></div>
+                <div class="spinner-blade"></div>
+                <div class="spinner-blade"></div>
+                <div class="spinner-blade"></div>
+            </div>
+            <p id="loader-text">Extracting details...</p>
+        </section>
+
+        <!-- Error State -->
+        <section id="error-section" class="status-section hidden glass-panel error-panel">
+            <i class="fas fa-exclamation-circle error-icon"></i>
+            <p id="error-message">Failed to download video.</p>
+        </section>
+
+        <!-- Result State -->
+        <section id="result-section" class="result-card glass-panel hidden">
+            <div class="thumbnail-container">
+                <img id="video-thumbnail" src="" alt="Video Thumbnail">
+                <div class="duration-badge" id="video-duration"></div>
+            </div>
+            <div class="video-info">
+                <h3 id="video-title">Video Title</h3>
+                <p id="video-platform"><i class="fab fa-youtube"></i> YouTube</p>
+                <button id="download-action-btn" class="primary-btn download-btn">
+                    <span>Download Media</span>
+                    <i class="fas fa-download"></i>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
