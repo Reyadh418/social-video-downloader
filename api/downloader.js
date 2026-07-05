@@ -49,12 +49,32 @@ router.post('/extract', async (req, res) => {
         // Output might contain multiple lines if it's a playlist, but we used --no-playlist
         const metadata = JSON.parse(output.trim().split('\n')[0]);
         
+        // Find best audio size for videos that don't have merged audio (like YouTube)
+        let bestAudio = metadata.formats.filter(f => f.vcodec === 'none' && f.acodec !== 'none')
+            .sort((a, b) => (b.filesize || b.filesize_approx || 0) - (a.filesize || a.filesize_approx || 0))[0];
+        let audioSize = bestAudio ? (bestAudio.filesize || bestAudio.filesize_approx || 0) : 0;
+
+        // Find available video formats and estimate sizes
+        let videoFormats = metadata.formats.filter(f => f.vcodec !== 'none' && f.height);
+        let uniqueHeights = [...new Set(videoFormats.map(f => f.height))].sort((a, b) => b - a);
+        
+        let availableQualities = uniqueHeights.map(h => {
+            let f = videoFormats.find(vf => vf.height === h);
+            let size = (f.filesize || f.filesize_approx || 0);
+            if (f.acodec === 'none') size += audioSize;
+            return {
+                height: h,
+                sizeBytes: size
+            };
+        }).filter(q => q.sizeBytes > 0);
+
         res.json({
             title: metadata.title,
             thumbnail: metadata.thumbnail,
             duration: metadata.duration_string || metadata.duration,
             platform: metadata.extractor,
-            id: metadata.id
+            id: metadata.id,
+            qualities: availableQualities
         });
     } catch (error) {
         console.error('Extraction error:', error);
@@ -64,7 +84,7 @@ router.post('/extract', async (req, res) => {
 
 // Endpoint 2: Download Media
 router.post('/download', async (req, res) => {
-    const { url } = req.body;
+    const { url, height } = req.body;
     
     if (!url) {
         return res.status(400).json({ error: 'URL is required' });
@@ -75,8 +95,12 @@ router.post('/download', async (req, res) => {
     const outputTemplate = path.join(downloadsDir, `${fileId}.%(ext)s`);
 
     try {
-        // Download the best video and audio
-        const args = ['-f', 'best', '-o', outputTemplate, '--no-playlist', url];
+        // Build format string based on requested height
+        let formatStr = 'best';
+        if (height) {
+            formatStr = `bestvideo[height<=${height}]+bestaudio/best[height<=${height}]/best`;
+        }
+        const args = ['-f', formatStr, '-o', outputTemplate, '--no-playlist', url];
         
         await executeYtDlp(args);
         

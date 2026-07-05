@@ -12,6 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const resultSection = document.getElementById('result-section');
     const downloadActionBtn = document.getElementById('download-action-btn');
+    const qualityContainer = document.getElementById('quality-container');
+    const qualitySelect = document.getElementById('quality-select');
     
     // UI Elements for result
     const videoThumbnail = document.getElementById('video-thumbnail');
@@ -20,6 +22,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const videoDuration = document.getElementById('video-duration');
 
     let currentVideoUrl = '';
+
+    const formatBytes = (bytes) => {
+        if (!bytes || bytes === 0) return 'Unknown Size';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    };
 
     // Show/Hide Clear Button
     urlInput.addEventListener('input', () => {
@@ -84,6 +94,20 @@ document.addEventListener('DOMContentLoaded', () => {
             
             videoPlatform.innerHTML = `<i class="${iconClass}"></i> ${platformName}`;
 
+            // Handle Qualities
+            if (data.qualities && data.qualities.length > 0) {
+                qualitySelect.innerHTML = '';
+                data.qualities.forEach(q => {
+                    const option = document.createElement('option');
+                    option.value = q.height;
+                    option.textContent = `${q.height}p - ${formatBytes(q.sizeBytes)}`;
+                    qualitySelect.appendChild(option);
+                });
+                qualityContainer.classList.remove('hidden');
+            } else {
+                qualityContainer.classList.add('hidden');
+            }
+
             // Show Result
             loaderSection.classList.add('hidden');
             resultSection.classList.remove('hidden');
@@ -107,10 +131,11 @@ document.addEventListener('DOMContentLoaded', () => {
         loaderText.textContent = 'Downloading media on server (this might take a while)...';
         
         try {
+            const height = qualitySelect.value || null;
             const response = await fetch('/api/download', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ url: currentVideoUrl })
+                body: JSON.stringify({ url: currentVideoUrl, height })
             });
 
             const data = await response.json();
